@@ -15,6 +15,7 @@ import yt_dlp
 
 TOKEN = "8260098549:AAECakwgQRfNt4eO1UmZR9KZCbbBKmm_4fY"
 ADMIN_ID = 8727214154
+
 bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 router = Router()
@@ -55,25 +56,18 @@ def save_user(user_id: int, full_name: str):
 def get_statistics():
     conn = sqlite3.connect("bot_stats.db")
     cursor = conn.cursor()
-    
-    # Umumiy foydalanuvchilar soni
     cursor.execute("SELECT COUNT(*) FROM users")
     total_users = cursor.fetchone()[0]
-    
-    # Oxirgi 30 kun (30 * 24 * 60 * 60 sekund = 2592000 sekund oldin)
     thirty_days_ago = int(time.time()) - 2592000
     cursor.execute("SELECT COUNT(*) FROM users WHERE last_active >= ?", (thirty_days_ago,))
     active_month = cursor.fetchone()[0]
-    
     conn.close()
     return total_users, active_month
 
 
 @router.message(Command("start"))
 async def cmd_start(message: Message):
-    # Foydalanuvchini bazaga saqlash/yangilash
     save_user(message.from_user.id, message.from_user.full_name or "Noma'lum")
-    
     print(f"[LOG] {message.from_user.full_name} /start buyrug'ini bosdi.")
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
@@ -96,15 +90,12 @@ async def bot_stats_callback(callback: CallbackQuery):
         await callback.answer("❌ Bu tugma faqat bot egasi uchun!", show_alert=True)
         return
     
-    # Bazadan statistikani hisoblab olish
     total, active_30d = get_statistics()
-    
     stats_text = (
         "📊 <b>Bot Statistikasi:</b>\n\n"
         f"👥 Umumiy foydalanuvchilar: <b>{total}</b> ta\n"
         f"📈 Oxirgi 1 oyda (30 kunda) faol bo'lganlar: <b>{active_30d}</b> ta"
     )
-    
     await callback.message.edit_text(stats_text, reply_markup=InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="◀️ Ortga", callback_data="back_to_start")]
     ]))
@@ -618,25 +609,25 @@ async def download_selected_song(callback: CallbackQuery):
         try: await wait_msg.delete()
         except: pass
 
-# --- WEB SERVER (PORT OCHISH) ---
+# --- WEB SERVER (PORT OCHISH VA RENDER BILAN ISHLASH) ---
 async def web_server():
     app = web.Application()
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(app, '0.0.0.0', int(os.getenv("PORT", 8080)))
+    port = int(os.getenv("PORT", 8080))
+    site = web.TCPSite(runner, '0.0.0.0', port)
     await site.start()
-    print("🌐 Veb-server ishga tushdi (Render uchun).")
+    print(f"🌐 Veb-server {port}-portda ishga tushdi (Render uchun).")
 
 async def main():
     logging.basicConfig(level=logging.ERROR)
-    # Bazani ishga tushirish
     init_db()
     
     dp.include_router(router)
     await bot.delete_webhook(drop_pending_updates=True)
     
-    # Veb-serverni hamda botni barobar ishga tushirish
-    await web_server()
+    # Veb-serverni va bot pollingni bir vaqtda ishga tushirish
+    asyncio.create_task(web_server())
     print("🚀 Bot tayyor!")
     await dp.start_polling(bot)
 
