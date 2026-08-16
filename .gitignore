@@ -1,3 +1,4 @@
 downloads/
 bot_stats.db
 __pycache__/
+.env
