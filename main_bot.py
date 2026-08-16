@@ -13,9 +13,8 @@ from aiogram.filters import Command
 from aiogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup, FSInputFile, CallbackQuery
 import yt_dlp
 
-TOKEN = os.getenv("TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID", 0))  # <-- O'z Telegram ID raqamingizni shu yerga yozing (masalan: 123456789)
-
+TOKEN = "8260098549:AAECakwgQRfNt4eO1UmZR9KZCbbBKmm_4fY"
+ADMIN_ID = 8727214154
 bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 router = Router()
