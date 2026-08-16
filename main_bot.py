@@ -5,6 +5,7 @@ import html
 import time
 import sqlite3
 import aiohttp
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode, ChatAction
@@ -618,6 +619,15 @@ async def download_selected_song(callback: CallbackQuery):
         try: await wait_msg.delete()
         except: pass
 
+# --- WEB SERVER (PORT OCHISH) ---
+async def web_server():
+    app = web.Application()
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(app, '0.0.0.0', int(os.getenv("PORT", 8080)))
+    await site.start()
+    print("🌐 Veb-server ishga tushdi (Render uchun).")
+
 async def main():
     logging.basicConfig(level=logging.ERROR)
     # Bazani ishga tushirish
@@ -625,6 +635,9 @@ async def main():
     
     dp.include_router(router)
     await bot.delete_webhook(drop_pending_updates=True)
+    
+    # Veb-serverni hamda botni barobar ishga tushirish
+    await web_server()
     print("🚀 Bot tayyor!")
     await dp.start_polling(bot)
 
