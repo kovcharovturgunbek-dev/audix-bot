@@ -93,7 +93,8 @@ async def cmd_start(message: Message):
     ])
     await message.answer(
         "<b>👋 Assalomu alaykum!</b>\n\n"
-        "<b>AUDIX</b> botiga xush kelibsiz. Qo'shiq nomini yuboring, yoki Instagram / YouTube havolasini tashlang!",
+        "<b>AUDIX</b> botiga xush kelibsiz. Qo'shiq nomini yuboring, yoki Instagram / YouTube havolasini tashlang!\n\n"
+        "<i>Ko'charov Turg'unbek tomonidan tayyorlandi, cheklovlarsiz bepul foydalaning!</i>",
         reply_markup=keyboard
     )
 
@@ -120,7 +121,8 @@ async def about_bot_callback(callback: CallbackQuery):
     await callback.message.edit_text(
         "<b>ℹ️ Bot haqida:</b>\n\n"
         "🎵 Istalgan qo'shiq va artistlarning musiqalarini topib beradi.\n"
-        "📱 Instagram va YouTube'dan video hamda audiolar yuklaydi.", 
+        "📱 Instagram va YouTube'dan video hamda audiolar yuklaydi.\n\n"
+        "<i>Ko'charov Turg'unbek tomonidan tayyorlandi, cheklovlarsiz bepul foydalaning!</i>", 
         reply_markup=keyboard
     )
     await callback.answer()
@@ -131,7 +133,8 @@ async def help_bot_callback(callback: CallbackQuery):
     await callback.message.edit_text(
         "<b>🛠 Yordam:</b>\n\n"
         "🎵 <b>Musiqa qidirish:</b> Qo'shiq yoki artist nomini yuboring.\n"
-        "📥 <b>Havolalar:</b> Instagram yoki YouTube havolasini yuboring.", 
+        "📥 <b>Havolalar:</b> Instagram yoki YouTube havolasini yuboring.\n\n"
+        "<i>Ko'charov Turg'unbek tomonidan tayyorlandi, cheklovlarsiz bepul foydalaning!</i>", 
         reply_markup=keyboard
     )
     await callback.answer()
@@ -149,7 +152,8 @@ async def back_to_start_callback(callback: CallbackQuery):
     ])
     await callback.message.edit_text(
         "<b>👋 Assalomu alaykum!</b>\n\n"
-        "<b>AUDIX</b> botiga xush kelibsiz. Qo'shiq nomini yuboring, yoki Instagram / YouTube havolasini tashlang!", 
+        "<b>AUDIX</b> botiga xush kelibsiz. Qo'shiq nomini yuboring, yoki Instagram / YouTube havolasini tashlang!\n\n"
+        "<i>Ko'charov Turg'unbek tomonidan tayyorlandi, cheklovlarsiz bepul foydalaning!</i>", 
         reply_markup=keyboard
     )
     await callback.answer()
@@ -412,9 +416,14 @@ async def download_selected_song(callback: CallbackQuery):
         try: await wait_msg.delete()
         except: pass
 
-# --- WEB SERVER ---
+# --- WEB SERVER (Uxlab qolmaslik uchun so'rovlarni qabul qiladi) ---
+async def handle_ping(request):
+    return web.Response(text="Bot is running and alive!")
+
 async def web_server():
     app = web.Application()
+    app.router.add_get('/', handle_ping)
+    app.router.add_get('/health', handle_ping)
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.getenv("PORT", 8080))
@@ -427,7 +436,7 @@ async def main():
     dp.include_router(router)
     await bot.delete_webhook(drop_pending_updates=True)
     asyncio.create_task(web_server())
-    print("🚀 Bot tayyor!")
+    print("🚀 Bot tayyor va uxlamaslik rejimi yoqildi!")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
